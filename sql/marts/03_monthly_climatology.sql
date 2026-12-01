@@ -1,4 +1,4 @@
--- Climatología mensual por ciudad (promedio entre años).
+-- Monthly climatology per city (mean across years).
 CREATE OR REPLACE TABLE marts.monthly_climatology AS
 WITH monthly AS (
     SELECT
@@ -22,7 +22,7 @@ SELECT
     avg(cloud_day_pct)                        AS cloud_day_pct,
     avg(uv3_h)       FILTER (WHERE has_uv)    AS uv3_h,
     avg(uv3_clear_h) FILTER (WHERE has_uv)    AS uv3_clear_h,
-    -- fracción de las horas útiles de UV que se pierden por nubes
+    -- fraction of useful UV hours lost to clouds
     1 - avg(uv3_h) FILTER (WHERE has_uv)
         / nullif(avg(uv3_clear_h) FILTER (WHERE has_uv), 0)
                                               AS cloud_loss_frac

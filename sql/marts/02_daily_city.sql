@@ -1,4 +1,4 @@
--- Resumen diario por ciudad.
+-- Daily summary per city.
 CREATE OR REPLACE TABLE marts.daily_city AS
 SELECT
     city_id,
@@ -10,8 +10,8 @@ SELECT
     sum(ghi_wm2) / 1000                                AS ghi_kwh_m2,
     max(uvi)                                           AS uvi_max,
     max(uvi_clear)                                     AS uvi_clear_max,
-    count(*) FILTER (WHERE uvi >= 3)                   AS uv3_h,        -- horas de síntesis efectiva
-    count(*) FILTER (WHERE uvi_clear >= 3)             AS uv3_clear_h,  -- las mismas, sin nubes
+    count(*) FILTER (WHERE uvi >= 3)                   AS uv3_h,        -- hours of effective synthesis
+    count(*) FILTER (WHERE uvi_clear >= 3)             AS uv3_clear_h,  -- same, without clouds
     count(uvi) > 0                                     AS has_uv
 FROM marts.fct_hourly
 GROUP BY ALL;

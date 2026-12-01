@@ -1,8 +1,8 @@
-"""Construye el warehouse DuckDB: raw (parquet + posición solar) -> staging -> marts.
+"""Builds the DuckDB warehouse: raw (parquet + solar position) -> staging -> marts.
 
-Uso:
-    python -m vitd.db            # reconstruye todo y corre los checks
-    python -m vitd.db --checks   # solo checks
+Usage:
+    python -m vitd.db            # rebuild everything and run the checks
+    python -m vitd.db --checks   # checks only
 """
 import argparse
 
@@ -29,7 +29,7 @@ def _load_raw(con: duckdb.DuckDBPyConnection) -> None:
         SELECT * FROM read_parquet('{(DATA_RAW / 'matvare' / 'foods.parquet').as_posix()}')
     """)
 
-    # Predicciones del modelo de UV (las genera vitd.uv_model --backcast).
+    # UV model predictions (written by `vitd.uv_model --backcast`).
     backcast = DATA_PROCESSED / "uv_backcast.parquet"
     if backcast.exists():
         con.execute(f"CREATE OR REPLACE TABLE raw.uv_backcast AS SELECT * FROM read_parquet('{backcast.as_posix()}')")
@@ -37,11 +37,11 @@ def _load_raw(con: duckdb.DuckDBPyConnection) -> None:
         con.execute("""CREATE OR REPLACE TABLE raw.uv_backcast
                        (city_id VARCHAR, time_utc TIMESTAMPTZ, uvi_hat DOUBLE)""")
 
-    cities = pd.DataFrame(load_cities())  # noqa: F841 (DuckDB lee la variable local)
+    cities = pd.DataFrame(load_cities())  # noqa: F841 (DuckDB reads the local variable)
     con.execute("CREATE OR REPLACE TABLE raw.cities AS SELECT * FROM cities")
 
-    # Posición solar en el centro de cada hora. ERA5 acumula la radiación de la
-    # hora previa: el valor de las 12:00 corresponde a 11:00-12:00 -> centro 11:30.
+    # Solar position at the centre of each hour. ERA5 accumulates radiation over the
+    # previous hour: the 12:00 value covers 11:00-12:00, centred at 11:30.
     frames = []
     for c in load_cities():
         times = con.execute(
@@ -64,7 +64,7 @@ def run_checks(con: duckdb.DuckDBPyConnection) -> bool:
     ok = True
     for path in sorted((SQL_DIR / "checks").glob("*.sql")):
         bad = con.execute(path.read_text(encoding="utf-8")).df()
-        status = "OK" if bad.empty else f"FALLA ({len(bad)} filas)"
+        status = "OK" if bad.empty else f"FAIL ({len(bad)} rows)"
         print(f"  [{status}] {path.stem}")
         if not bad.empty:
             print(bad.head().to_string())

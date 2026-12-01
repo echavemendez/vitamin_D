@@ -1,16 +1,17 @@
-"""Geometría solar y reglas de síntesis de vitamina D.
+"""Solar geometry and vitamin D synthesis thresholds.
 
-La piel produce vitamina D con UVB (~290-315 nm). Cuando el sol está bajo, la luz
-recorre más atmósfera y el ozono absorbe casi todo el UVB. Por eso la elevación
-solar es el factor dominante, y en latitudes altas hay meses sin síntesis.
+Skin produces vitamin D from UVB (~290-315 nm). When the sun is low, light travels
+through more atmosphere and ozone absorbs most of the UVB, so solar elevation is
+the dominant factor and high latitudes get months without synthesis
+(Webb et al., 1988; Engelsen et al., 2005).
 
-Umbrales (calibrados con CAMS 2022-2026, 9 ciudades noruegas; ver notebooks/01):
-- ELEV_EFFECTIVE = 45°: regla clásica "de la sombra" (si tu sombra es más larga que
-  tú, produces poca vitamina D). Con cielo despejado, el UVI llega a 3 en el 96 % de
-  las horas con elevación de 45-50°, en el 33 % a 35-40° y nunca por debajo de 30°.
-  UVI >= 3 equivale a una síntesis útil en ~15-30 min con brazos y cara expuestos.
-- ELEV_POSSIBLE = 25°: por debajo, el UVI de cielo despejado es < ~1.5 y la síntesis
-  es despreciable. Entre 25° y 45° hay síntesis lenta (exposiciones largas).
+Thresholds (calibrated against CAMS 2022-2026 for nine Norwegian cities; see notebooks/01):
+- ELEV_EFFECTIVE = 45 deg: the "shadow rule" (if your shadow is longer than you are,
+  you make little vitamin D). Under clear skies the UV index reaches 3 in 96 % of
+  hours at 45-50 deg elevation, 33 % at 35-40 deg, and never below 30 deg.
+  UVI >= 3 corresponds to useful synthesis in ~15-30 min with face and arms exposed.
+- ELEV_POSSIBLE = 25 deg: below it the clear-sky UVI is < ~1.5 and synthesis is
+  negligible. Between 25 and 45 deg synthesis is slow (long exposures needed).
 """
 from __future__ import annotations
 
@@ -18,13 +19,13 @@ import numpy as np
 import pandas as pd
 import pvlib
 
-ELEV_EFFECTIVE = 45.0  # grados
-ELEV_POSSIBLE = 25.0   # grados
+ELEV_EFFECTIVE = 45.0  # degrees
+ELEV_POSSIBLE = 25.0   # degrees
 UVI_EFFECTIVE = 3.0
 
 
 def solar_elevation(times_utc: pd.DatetimeIndex, lat: float, lon: float) -> pd.Series:
-    """Elevación solar geométrica (grados) para instantes en UTC."""
+    """Geometric solar elevation (degrees) for UTC timestamps (NREL SPA via pvlib)."""
     times_utc = pd.DatetimeIndex(times_utc)
     if times_utc.tz is None:
         times_utc = times_utc.tz_localize("UTC")
@@ -33,10 +34,10 @@ def solar_elevation(times_utc: pd.DatetimeIndex, lat: float, lon: float) -> pd.S
 
 
 def noon_elevation(day_of_year, lat):
-    """Elevación máxima del día (mediodía solar), en grados. Vectorizado.
+    """Maximum daily solar elevation (solar noon), in degrees. Vectorised.
 
-    elev_max = 90 - |lat - declinación|. Error < 0.5° frente a SPA, suficiente
-    para mapas y climatología diaria.
+    elev_max = 90 - |lat - declination|. Error < 0.5 deg against SPA, enough for
+    maps and daily climatology.
     """
     doy = np.asarray(day_of_year)
     decl = np.degrees(pvlib.solarposition.declination_spencer71(doy))
@@ -44,7 +45,7 @@ def noon_elevation(day_of_year, lat):
 
 
 def synthesis_days(lat, threshold: float = ELEV_EFFECTIVE, year: int = 2025):
-    """Número de días del año con elevación de mediodía >= threshold."""
+    """Number of days in the year with noon elevation >= threshold."""
     doy = np.arange(1, 366 + (pd.Timestamp(f"{year}-12-31").day_of_year == 366))
     lat = np.atleast_1d(np.asarray(lat, dtype=float))
     elev = noon_elevation(doy[None, :], lat[:, None])
@@ -52,9 +53,9 @@ def synthesis_days(lat, threshold: float = ELEV_EFFECTIVE, year: int = 2025):
 
 
 def synthesis_window(lat: float, threshold: float = ELEV_EFFECTIVE, year: int = 2025):
-    """Primer y último día del año en que el sol supera threshold a mediodía.
+    """First and last day of the year on which the noon sun exceeds threshold.
 
-    Devuelve (None, None) si nunca lo supera (p. ej. Svalbard con 45°).
+    Returns (None, None) if it never does (e.g. Svalbard at 45 deg).
     """
     dates = pd.date_range(f"{year}-01-01", f"{year}-12-31", freq="D")
     elev = noon_elevation(dates.day_of_year, lat)

@@ -1,4 +1,4 @@
-# Ciudades de sur a norte. Coordenadas WGS84.
+# Cities from south to north. WGS84 coordinates.
 cities:
   - {id: kristiansand, name: Kristiansand, lat: 58.146, lon: 7.996}
   - {id: oslo,         name: Oslo,         lat: 59.913, lon: 10.752}

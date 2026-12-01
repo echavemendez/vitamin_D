@@ -1,20 +1,20 @@
-"""Estilo común para todos los gráficos (Plotly).
+"""Shared chart style (Plotly).
 
-- Las ciudades se colorean con una rampa secuencial azul ordenada por latitud
-  (sur = claro, norte = oscuro): son 9 series y la latitud es la variable que
-  explica el fenómeno, así que el color codifica algo con significado.
-- Comparaciones de 2-3 categorías usan los primeros slots categóricos.
-- Un solo eje Y por gráfico; ejes y grilla discretos.
+- Cities are coloured with a sequential blue ramp ordered by latitude
+  (south = light, north = dark): there are nine series and latitude is the
+  variable that explains the phenomenon, so colour encodes something meaningful.
+- Comparisons of 2-3 categories use the first categorical slots.
+- One y-axis per chart; quiet axes and grid.
 """
 import plotly.graph_objects as go
 import plotly.io as pio
 
-CATEGORICAL = ["#257de0", "#f47230", "#00b894"]  # azul, naranja, aqua (validado all-pairs)
+CATEGORICAL = ["#257de0", "#f47230", "#00b894"]  # blue, orange, aqua (validated all-pairs)
 SEQ_BLUE = ["#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced",
             "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"]
 SEQ_SCALE = [[i / (len(SEQ_BLUE) - 1), c] for i, c in enumerate(SEQ_BLUE)]
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
-MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 pio.templates["vitd"] = go.layout.Template(
     layout=dict(
@@ -35,7 +35,7 @@ pio.templates.default = "vitd"
 
 
 def city_colors(cities_by_lat: list[str]) -> dict[str, str]:
-    """Asigna un tono de la rampa a cada ciudad según su orden de latitud (sur -> norte)."""
+    """Assign a ramp step to each city by latitude order (south -> north)."""
     n = len(cities_by_lat)
     idx = [round(i * (len(SEQ_BLUE) - 1) / max(n - 1, 1)) for i in range(n)]
     return {c: SEQ_BLUE[i] for c, i in zip(cities_by_lat, idx)}

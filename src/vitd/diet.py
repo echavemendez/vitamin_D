@@ -1,14 +1,15 @@
-"""Optimizador de menú semanal para cubrir la vitamina D con la dieta.
+"""Weekly menu optimizer to cover vitamin D through diet.
 
-Problema (programación lineal entera, MILP):
-    variables   n_i ∈ {0, 1, ..., max_por_alimento}  porciones por semana del alimento i
-    minimizar   Σ n_i · kcal_porción_i                (llegar a la meta con las menos calorías)
-    sujeto a    Σ n_i · µg_porción_i ≥ 7 · (meta_diaria − suplemento_diario)
-                Σ n_i ≤ max_porciones_totales          (un menú realista)
+Problem (mixed-integer linear programming, MILP):
+    variables   n_i in {0, 1, ..., max_per_food}     weekly portions of food i
+    minimise    sum n_i * kcal_per_portion_i          (reach the target with the fewest calories)
+    subject to  sum n_i * ug_per_portion_i >= 7 * (daily_target - daily_supplement)
+                sum n_i <= max_total_portions         (a realistic menu)
 
-El tope por alimento fuerza variedad: sin él, un LP siempre elige un solo alimento.
+The per-food cap forces variety: without it, an LP always picks a single food.
 
-Meta por defecto: 10 µg/día (recomendación noruega para adultos; 20 µg desde los 75 años).
+Default target: 10 ug/day (Nordic Nutrition Recommendations 2023 for adults;
+20 ug from age 75).
 """
 from __future__ import annotations
 
@@ -22,12 +23,16 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from vitd.config import ROOT
 from vitd.db import connect
 
-SCENARIOS = {  # filtro sobre las columnas booleanas de staging.foods
-    "omnívoro": lambda f: pd.Series(True, index=f.index),
-    "vegetariano": lambda f: ~f["is_meat_or_fish"],
-    "vegano (aprox.)": lambda f: ~f["is_meat_or_fish"] & ~f["is_dairy_or_egg"],
+SCENARIOS = {  # filters on the boolean columns of staging.foods
+    "omnivore": lambda f: pd.Series(True, index=f.index),
+    "vegetarian": lambda f: ~f["is_meat_or_fish"],
+    "vegan (approx.)": lambda f: ~f["is_meat_or_fish"] & ~f["is_dairy_or_egg"],
 }
-MIN_UG_PER_PORTION = 0.5  # ignora alimentos que casi no aportan
+MIN_UG_PER_PORTION = 0.5  # ignore foods that contribute almost nothing
+
+OPTIMAL = "optimal"
+COVERED = "covered by supplement"
+INFEASIBLE = "infeasible"
 
 
 @dataclass
@@ -37,7 +42,7 @@ class DietPlan:
     weekly_ug: float
     weekly_kcal: float
     target_weekly_ug: float
-    max_achievable_ug_week: float  # techo con los alimentos y topes dados
+    max_achievable_ug_week: float  # ceiling given the foods and caps
 
 
 def common_food_ids() -> list[str]:
@@ -45,10 +50,10 @@ def common_food_ids() -> list[str]:
         return yaml.safe_load(f)["common_foods"]
 
 
-def prepare_foods(foods: pd.DataFrame, scenario: str = "omnívoro", common_only: bool = False) -> pd.DataFrame:
-    """Candidatos para el optimizador a partir de staging.foods (DataFrame).
+def prepare_foods(foods: pd.DataFrame, scenario: str = "omnivore", common_only: bool = False) -> pd.DataFrame:
+    """Optimizer candidates from staging.foods (as a DataFrame).
 
-    common_only=True limita a la lista de config/foods_common.yaml.
+    common_only=True restricts to the list in config/foods_common.yaml.
     """
     f = foods.copy()
     f["kcal_portion"] = f["kcal_100g"] * f["portion_g"] / 100
@@ -60,7 +65,7 @@ def prepare_foods(foods: pd.DataFrame, scenario: str = "omnívoro", common_only:
     return f.reset_index(drop=True)
 
 
-def load_foods(scenario: str = "omnívoro", common_only: bool = False) -> pd.DataFrame:
+def load_foods(scenario: str = "omnivore", common_only: bool = False) -> pd.DataFrame:
     with connect(read_only=True) as con:
         foods = con.execute("SELECT * FROM staging.foods").df()
     return prepare_foods(foods, scenario, common_only)
@@ -80,14 +85,14 @@ def plan_week(
     ug = foods["ug_portion"].to_numpy()
     kcal = foods["kcal_portion"].to_numpy()
     n = len(foods)
-    # Máximo alcanzable: llenar los cupos con los alimentos más ricos en vitamina D.
+    # Ceiling: fill the caps with the foods richest in vitamin D.
     best = np.sort(np.repeat(ug, max_per_food))[::-1][:max_total]
     max_ug = float(best.sum())
 
     if need == 0:
-        return DietPlan("cubierto por el suplemento", empty, 0.0, 0.0, need, max_ug)
+        return DietPlan(COVERED, empty, 0.0, 0.0, need, max_ug)
     if n == 0 or max_ug < need:
-        return DietPlan("sin solución factible", empty, 0.0, 0.0, need, max_ug)
+        return DietPlan(INFEASIBLE, empty, 0.0, 0.0, need, max_ug)
 
     res = milp(
         c=kcal,
@@ -99,21 +104,21 @@ def plan_week(
         bounds=Bounds(0, max_per_food),
     )
     if not res.success:
-        return DietPlan("sin solución factible", empty, 0.0, 0.0, need, max_ug)
+        return DietPlan(INFEASIBLE, empty, 0.0, 0.0, need, max_ug)
 
     menu = foods.assign(portions_week=np.round(res.x).astype(int))
     menu = menu[menu["portions_week"] > 0].copy()
     menu["ug_week"] = menu["portions_week"] * menu["ug_portion"]
     menu["kcal_week"] = menu["portions_week"] * menu["kcal_portion"]
     menu = menu.sort_values("ug_week", ascending=False).reset_index(drop=True)
-    return DietPlan("óptimo", menu, menu["ug_week"].sum(), menu["kcal_week"].sum(), need, max_ug)
+    return DietPlan(OPTIMAL, menu, menu["ug_week"].sum(), menu["kcal_week"].sum(), need, max_ug)
 
 
 if __name__ == "__main__":
     for sc in SCENARIOS:
         plan = plan_week(load_foods(sc, common_only=True))
-        print(f"\n== {sc} (alimentos comunes): {plan.status} | "
-              f"{plan.weekly_ug:.0f}/{plan.target_weekly_ug:.0f} µg/sem, {plan.weekly_kcal:.0f} kcal/sem "
-              f"(máx. alcanzable {plan.max_achievable_ug_week / 7:.1f} µg/día)")
+        print(f"\n== {sc} (common foods): {plan.status} | "
+              f"{plan.weekly_ug:.0f}/{plan.target_weekly_ug:.0f} ug/week, {plan.weekly_kcal:.0f} kcal/week "
+              f"(max achievable {plan.max_achievable_ug_week / 7:.1f} ug/day)")
         cols = ["food_name", "portion_name", "portion_g", "portions_week", "ug_week", "kcal_week"]
         print(plan.menu[cols].round(1).to_string(index=False))

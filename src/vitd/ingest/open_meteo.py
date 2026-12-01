@@ -1,16 +1,14 @@
-"""Clima histórico ERA5 por hora (Open-Meteo Archive API).
+"""Hourly ERA5 reanalysis (Open-Meteo Archive API).
 
-Se fuerza models=era5 para que la serie sea homogénea desde 1990 (la opción por
-defecto mezcla modelos de distinta resolución según el año).
+models=era5 is forced so the series is homogeneous since 1990 (the default mixes
+models of different resolution depending on the year).
 
-Uso:
-    python -m vitd.ingest.open_meteo              # 1990 -> hoy, todas las ciudades
+Usage:
+    python -m vitd.ingest.open_meteo              # 1990 -> today, all cities
     python -m vitd.ingest.open_meteo --start 2022-01-01
 """
 import argparse
 import datetime as dt
-
-import pandas as pd
 
 from vitd.config import DATA_RAW, load_cities
 from vitd.ingest._http import get_json, hourly_frame
@@ -25,7 +23,7 @@ VARIABLES = [
     "temperature_2m",
 ]
 OUT = DATA_RAW / "era5"
-ERA5_LAG_DAYS = 6  # ERA5 se publica con ~5 días de retraso
+ERA5_LAG_DAYS = 6  # ERA5 is published with a ~5 day delay
 
 
 def year_chunks(start: dt.date, end: dt.date, years: int = 4):
@@ -60,7 +58,7 @@ def main():
     a = p.parse_args()
     start = dt.date.fromisoformat(a.start)
     end = dt.date.fromisoformat(a.end) if a.end else dt.date.today() - dt.timedelta(days=ERA5_LAG_DAYS)
-    # Último bloque (incompleto) se vuelve a bajar en cada ejecución.
+    # The last (incomplete) chunk is downloaded again on every run.
     for f in OUT.glob(f"*_{end.year}-*.parquet") if OUT.exists() else []:
         f.unlink()
     for city in load_cities():

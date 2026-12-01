@@ -1,9 +1,9 @@
--- UV de CAMS (Copernicus). Mismo convenio horario que ERA5 en Open-Meteo.
+-- CAMS UV (Copernicus). Same time convention as ERA5 in Open-Meteo.
 --
--- Limpieza: CAMS tiene bloques corruptos (p. ej. Oslo y Kristiansand, 13-15 dic 2022)
--- donde el UV varía suavemente en torno a 2 de día y de noche, sin relación con el sol.
--- Regla: si un día tiene alguna hora con UVI > 0.5 y el sol bajo el horizonte,
--- se descarta el día completo (también sus horas diurnas, que tampoco son fiables).
+-- Cleaning: CAMS contains corrupt blocks (e.g. Oslo and Kristiansand, 13-15 Dec 2022)
+-- where UV varies smoothly around 2 by day and night, unrelated to the sun.
+-- Rule: if a day has any hour with UVI > 0.5 while the sun is below the horizon,
+-- the whole day is dropped (its daylight hours are not reliable either).
 CREATE OR REPLACE VIEW staging.cams_uv_hourly AS
 WITH uv AS (
     SELECT

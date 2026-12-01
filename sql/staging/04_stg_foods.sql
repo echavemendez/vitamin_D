@@ -1,6 +1,6 @@
--- Alimentos aptos para el optimizador de dieta.
--- Se excluyen suplementos (se modelan aparte), comida infantil, polvos y alimentos
--- sin datos de vitamina D o calorías. La porción por defecto es 100 g si no hay otra.
+-- Foods eligible for the diet optimizer.
+-- Excludes supplements (modelled separately), infant food, powders and foods
+-- without vitamin D or calorie data. Default portion is 100 g when none is listed.
 CREATE OR REPLACE VIEW staging.foods AS
 SELECT
     food_id,
@@ -20,7 +20,7 @@ SELECT
 FROM raw.foods
 WHERE vitd_ug IS NOT NULL
   AND kcal_100g IS NOT NULL
-  AND group_id NOT IN ('10.10', '11')          -- suplementos, comida infantil
+  AND group_id NOT IN ('10.10', '11')          -- supplements, infant food
   AND lower(food_name) NOT LIKE '%powder%'
-  -- suplementos líquidos clasificados como "ingredientes varios" (p. ej. Sanasol)
+  -- liquid supplements classified as "miscellaneous ingredients" (e.g. Sanasol)
   AND NOT (group_id = '10.7' AND lower(food_name) LIKE '%vitamin%');

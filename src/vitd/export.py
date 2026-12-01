@@ -1,9 +1,9 @@
-"""Exporta los marts que usa el dashboard a parquet pequeños (data/processed/).
+"""Exports the marts used by the dashboard to small parquet files (data/processed/).
 
-El warehouse completo (~millones de filas horarias) no se sube al repo; la app
-publicada solo necesita estas tablas agregadas.
+The full warehouse (millions of hourly rows) is not committed; the deployed app
+only needs these aggregated tables.
 
-Uso:
+Usage:
     python -m vitd.export
 """
 from vitd.config import DATA_PROCESSED
@@ -29,7 +29,7 @@ def main():
             path = DATA_PROCESSED / f"{name}.parquet"
             con.execute(f"COPY ({sql}) TO '{path.as_posix()}' (FORMAT parquet, COMPRESSION zstd)")
             n = con.execute(f"SELECT count(*) FROM '{path.as_posix()}'").fetchone()[0]
-            print(f"  {name}: {n:,} filas")
+            print(f"  {name}: {n:,} rows")
 
 
 if __name__ == "__main__":

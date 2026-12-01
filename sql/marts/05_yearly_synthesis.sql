@@ -1,5 +1,5 @@
--- Climatología de 35 años con el UV reconstruido por el modelo (raw.uv_backcast).
--- Una fila por ciudad y año: horas y días con UVI >= 3, y la ventana de síntesis.
+-- 35-year climatology using the model-reconstructed UV (raw.uv_backcast).
+-- One row per city and year: hours and days with UVI >= 3, and the synthesis window.
 CREATE OR REPLACE TABLE marts.yearly_synthesis AS
 WITH daily AS (
     SELECT
@@ -26,7 +26,7 @@ SELECT
     y.*,
     c.city_name,
     c.lat,
-    -- un año es completo si tiene datos para (casi) todos los días
+    -- a year is complete if it has data for (almost) every day
     y.n_days >= 365                             AS complete_year,
     date_diff('day', y.first_uv3_day, y.last_uv3_day) + 1 AS window_days
 FROM yearly y

@@ -1,5 +1,5 @@
--- Por ciudad y año (con UV de CAMS): primer y último día con UVI >= 3, y la
--- racha más larga sin ninguna hora de síntesis (técnica gaps-and-islands).
+-- Per city and year (CAMS UV): first and last day with UVI >= 3, and the
+-- longest streak without any synthesis hour (gaps-and-islands technique).
 CREATE OR REPLACE TABLE marts.synthesis_window AS
 WITH d AS (
     SELECT city_id, local_date, year(local_date) AS yr, uv3_h > 0 AS ok
@@ -8,7 +8,7 @@ WITH d AS (
 ),
 islands AS (
     SELECT *,
-        -- la diferencia de numeraciones es constante dentro de cada racha
+        -- the difference of row numbers is constant within each streak
         row_number() OVER (PARTITION BY city_id ORDER BY local_date)
       - row_number() OVER (PARTITION BY city_id, ok ORDER BY local_date) AS grp
     FROM d
@@ -30,7 +30,7 @@ per_year AS (
     FROM d
     GROUP BY ALL
 ),
-winter AS (  -- racha sin síntesis que termina en cada año (el invierno que acaba ese año)
+winter AS (  -- no-synthesis streak ending in each year (the winter that ends that year)
     SELECT city_id, year(end_date) AS yr, max(n_days) AS longest_no_uv3_streak
     FROM streaks
     WHERE NOT ok

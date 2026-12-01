@@ -1,28 +1,28 @@
-# Alimentos habituales en Noruega (ids de Matvaretabellen) que el optimizador usa
-# por defecto. Se prefieren formas ya preparadas (hervido, al horno, enlatado).
-# Sin esta lista, el óptimo matemático elige congrio crudo y rebozuelos silvestres:
-# correcto, pero no es un menú que alguien vaya a seguir.
+# Foods commonly eaten in Norway (Matvaretabellen ids), used by default by the
+# diet optimizer. Prepared forms (boiled, baked, canned) are preferred.
+# Without this list the mathematical optimum picks raw conger eel and wild
+# chanterelles: correct, but not a menu anyone would follow.
 common_foods:
-  - "04.225"  # Salmón de cultivo, hervido
-  - "04.342"  # Filete de salmón al horno
-  - "04.018"  # Salmón ahumado
-  - "04.257"  # Trucha de cultivo, hervida
-  - "04.260"  # Trucha ahumada
-  - "04.383"  # Arenque, hervido
-  - "04.290"  # Arenque en vinagre (sild)
-  - "04.123"  # Arenque ahumado (bøkling)
-  - "04.229"  # Caballa (feb-jun), hervida
-  - "04.378"  # Caballa en tomate, lata (makrell i tomat)
-  - "04.087"  # Kaviar de huevas de bacalao (tubo)
-  - "04.312"  # Huevas de bacalao, hervidas
-  - "04.108"  # Atún en agua, lata
-  - "04.345"  # Filete de bacalao al horno
-  - "04.236"  # Carbonero (sei), hervido
-  - "04.272"  # Hamburguesa de salmón
-  - "02.026"  # Huevo, hervido
-  - "02.025"  # Huevo, frito
-  - "08.239"  # Margarina blanda
-  - "08.005"  # Mantequilla
-  - "03.469"  # Paté de hígado (leverpostei)
-  - "13.124"  # Bebida de avena enriquecida con vitamina D
-  - "06.864"  # Guiso de champiñones
+  - "04.225"  # Salmon, farmed, simmered
+  - "04.342"  # Salmon fillet, roasted
+  - "04.018"  # Salmon, smoked
+  - "04.257"  # Trout, farmed, simmered
+  - "04.260"  # Trout fillet, smoked
+  - "04.383"  # Herring, simmered
+  - "04.290"  # Herring, pickled (sild)
+  - "04.123"  # Herring, smoked (bøkling)
+  - "04.229"  # Mackerel (Feb-Jun), simmered
+  - "04.378"  # Mackerel in tomato sauce, canned
+  - "04.087"  # Caviar spread, cod roe
+  - "04.312"  # Cod roe, boiled
+  - "04.108"  # Tuna in water, canned
+  - "04.345"  # Cod fillet, roasted
+  - "04.236"  # Saithe, simmered
+  - "04.272"  # Fish burger, salmon
+  - "02.026"  # Egg, boiled
+  - "02.025"  # Egg, fried
+  - "08.239"  # Margarine, soft
+  - "08.005"  # Butter
+  - "03.469"  # Liver paste (leverpostei)
+  - "13.124"  # Oat drink fortified with vitamin D
+  - "06.864"  # Mushroom stew

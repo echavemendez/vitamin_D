@@ -1,4 +1,4 @@
-"""Rutas y configuración compartida del proyecto."""
+"""Shared paths and configuration."""
 from pathlib import Path
 
 import yaml

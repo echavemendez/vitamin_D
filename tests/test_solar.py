@@ -14,7 +14,7 @@ def test_noon_elevation_oslo_solstices():
 
 
 def test_noon_formula_matches_spa():
-    # Mediodía solar en Oslo (~11:17 UTC) el 21 de junio.
+    # Solar noon in Oslo (~11:17 UTC) on 21 June.
     times = pd.date_range("2025-06-21 10:30", "2025-06-21 12:00", freq="1min", tz="UTC")
     spa_max = solar.solar_elevation(times, *OSLO).max()
     approx = solar.noon_elevation(pd.Timestamp("2025-06-21").day_of_year, OSLO[0])
@@ -24,7 +24,7 @@ def test_noon_formula_matches_spa():
 def test_synthesis_days_decrease_with_latitude():
     days = solar.synthesis_days([40, 60, 70, 78])
     assert list(days) == sorted(days, reverse=True)
-    assert days[-1] == 0  # Svalbard nunca llega a 45°
+    assert days[-1] == 0  # Svalbard never reaches 45 deg
 
 
 def test_synthesis_window_oslo_is_summer():

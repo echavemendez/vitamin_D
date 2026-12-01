@@ -1,9 +1,9 @@
-"""Índice UV por hora de CAMS (Copernicus), vía Open-Meteo Air Quality API.
+"""Hourly UV index from CAMS (Copernicus) via the Open-Meteo Air Quality API.
 
-Disponible desde ~octubre 2022. Incluye uv_index (con nubes) y uv_index_clear_sky.
-Es la variable objetivo del modelo de UV.
+Available from ~October 2022. Includes uv_index (all-sky) and uv_index_clear_sky.
+This is the target variable of the UV model.
 
-Uso:
+Usage:
     python -m vitd.ingest.uv
 """
 import datetime as dt

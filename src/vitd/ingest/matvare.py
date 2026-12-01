@@ -1,6 +1,6 @@
-"""Matvaretabellen (tabla oficial noruega de composición de alimentos).
+"""Matvaretabellen (the official Norwegian Food Composition Database).
 
-Uso:
+Usage:
     python -m vitd.ingest.matvare
 """
 import json
@@ -26,7 +26,7 @@ def _download(name: str) -> dict:
 
 
 def _portion_g(portions: list[dict]) -> tuple[float | None, str | None]:
-    """Elige la porción más representativa (en gramos) de las que trae el alimento."""
+    """Pick the most representative portion (in grams) listed for the food."""
     grams = [p for p in portions if p.get("unit") == "g" and p.get("quantity")]
     for pref in PORTION_PREFERENCE:
         for p in grams:
@@ -61,7 +61,7 @@ def main():
         })
     df = pd.DataFrame(rows)
     df.to_parquet(OUT / "foods.parquet", index=False)
-    print(f"{len(df)} alimentos -> {OUT / 'foods.parquet'}")
+    print(f"{len(df)} foods -> {OUT / 'foods.parquet'}")
 
 
 if __name__ == "__main__":

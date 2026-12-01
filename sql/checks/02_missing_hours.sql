@@ -1,4 +1,4 @@
--- Cada ciudad debe tener todas las horas entre su primera y su última marca.
+-- Each city must have every hour between its first and last timestamp.
 SELECT city_id,
        count(*)                                             AS n_hours,
        date_diff('hour', min(time_utc), max(time_utc)) + 1  AS expected

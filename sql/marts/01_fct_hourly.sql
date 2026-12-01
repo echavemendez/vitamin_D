@@ -1,4 +1,4 @@
--- Tabla de hechos por ciudad y hora: clima + sol + UV observado (desde oct-2022).
+-- Fact table per city and hour: weather + sun + observed UV (from Oct 2022).
 CREATE OR REPLACE TABLE marts.fct_hourly AS
 SELECT
     e.*,
