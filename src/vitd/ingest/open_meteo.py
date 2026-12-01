@@ -58,9 +58,11 @@ def main():
     a = p.parse_args()
     start = dt.date.fromisoformat(a.start)
     end = dt.date.fromisoformat(a.end) if a.end else dt.date.today() - dt.timedelta(days=ERA5_LAG_DAYS)
-    # The last (incomplete) chunk is downloaded again on every run.
+    # Refresh only a current-year chunk that ends before `end` (stale); keep the rest.
     for f in OUT.glob(f"*_{end.year}-*.parquet") if OUT.exists() else []:
-        f.unlink()
+        chunk_end = dt.date.fromisoformat(f.stem.rsplit("_", 1)[1])
+        if chunk_end < end:
+            f.unlink()
     for city in load_cities():
         fetch_city(city, start, end)
 
