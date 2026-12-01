@@ -1,0 +1,13 @@
+requests
+pandas
+pyarrow
+duckdb
+pvlib
+pyyaml
+scikit-learn
+scipy
+plotly
+streamlit
+jupyter
+pytest
+kaleido

@@ -1,0 +1,28 @@
+# Alimentos habituales en Noruega (ids de Matvaretabellen) que el optimizador usa
+# por defecto. Se prefieren formas ya preparadas (hervido, al horno, enlatado).
+# Sin esta lista, el óptimo matemático elige congrio crudo y rebozuelos silvestres:
+# correcto, pero no es un menú que alguien vaya a seguir.
+common_foods:
+  - "04.225"  # Salmón de cultivo, hervido
+  - "04.342"  # Filete de salmón al horno
+  - "04.018"  # Salmón ahumado
+  - "04.257"  # Trucha de cultivo, hervida
+  - "04.260"  # Trucha ahumada
+  - "04.383"  # Arenque, hervido
+  - "04.290"  # Arenque en vinagre (sild)
+  - "04.123"  # Arenque ahumado (bøkling)
+  - "04.229"  # Caballa (feb-jun), hervida
+  - "04.378"  # Caballa en tomate, lata (makrell i tomat)
+  - "04.087"  # Kaviar de huevas de bacalao (tubo)
+  - "04.312"  # Huevas de bacalao, hervidas
+  - "04.108"  # Atún en agua, lata
+  - "04.345"  # Filete de bacalao al horno
+  - "04.236"  # Carbonero (sei), hervido
+  - "04.272"  # Hamburguesa de salmón
+  - "02.026"  # Huevo, hervido
+  - "02.025"  # Huevo, frito
+  - "08.239"  # Margarina blanda
+  - "08.005"  # Mantequilla
+  - "03.469"  # Paté de hígado (leverpostei)
+  - "13.124"  # Bebida de avena enriquecida con vitamina D
+  - "06.864"  # Guiso de champiñones

@@ -1,0 +1,11 @@
+# Ciudades de sur a norte. Coordenadas WGS84.
+cities:
+  - {id: kristiansand, name: Kristiansand, lat: 58.146, lon: 7.996}
+  - {id: oslo,         name: Oslo,         lat: 59.913, lon: 10.752}
+  - {id: bergen,       name: Bergen,       lat: 60.392, lon: 5.324}
+  - {id: trondheim,    name: Trondheim,    lat: 63.430, lon: 10.395}
+  - {id: bodo,         name: Bodø,         lat: 67.280, lon: 14.405}
+  - {id: tromso,       name: Tromsø,       lat: 69.649, lon: 18.956}
+  - {id: alta,         name: Alta,         lat: 69.969, lon: 23.272}
+  - {id: kirkenes,     name: Kirkenes,     lat: 69.727, lon: 30.045}
+  - {id: longyearbyen, name: Longyearbyen, lat: 78.223, lon: 15.647}
